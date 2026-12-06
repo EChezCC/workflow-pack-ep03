@@ -17,26 +17,52 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Fetch fixture feeds and render a note
+      - name: Fetch fixture feeds, source-check, and render a note
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile scripts/fetch.py scripts/summarize.py scripts/write_note.py scripts/run_digest.py
+          python3 -m py_compile scripts/fetch.py scripts/summarize.py scripts/source_check.py scripts/write_note.py scripts/run_digest.py
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
           out="${RUNNER_TEMP}/digests"
+          log="${RUNNER_TEMP}/source-check-2026-01-15.json"
           mkdir -p "$out"
-          python3 scripts/run_digest.py --stub --feeds fixtures/sample-feeds.txt --date 2026-01-15 --out-dir "$out"
+          python3 scripts/run_digest.py --stub --feeds fixtures/sample-feeds.txt --date 2026-01-15 --out-dir "$out" --log "$log"
           note="$out/2026-01-15.md"
           test -s "$note"
+          test -s "$log"
           grep -q "Source:" "$note"
-          grep -q "My take:" "$note"
+          grep -q "Analysis:" "$note"
+          if grep -q "My take:" "$note"; then
+            echo "note still contains My take" >&2
+            exit 1
+          fi
           grep -q "https://example.com/ai-daily/agent-eval" "$note"
-          # The duplicate fixture item must appear once.
+          if grep -q "A survey of citation practices in generated briefs" "$note"; then
+            echo "failing fixture item was not dropped" >&2
+            exit 1
+          fi
           count=$(grep -c "^## Labs publish a shared eval for tool-using agents" "$note")
           test "$count" -eq 1
+          python3 - "$log" <<'PY'
+          import json, sys
+          log = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert log["lines_checked"] == 4, log
+          assert log["lines_flagged"] == 1, log
+          assert "citation-survey" in log["first_flagged_line"], log
+          print("source-check log ok:", log["lines_checked"], log["lines_flagged"])
+          PY
           {
             echo "# Stub digest"
             echo
-            echo "Fixture feeds were fetched, deduped, and rendered with the stub summarizer. No secrets were used."
+            echo "Fixture feeds were fetched, deduped, source-checked, and rendered with the stub summarizer. No secrets were used."
+            echo
+            echo "## Source-check log"
+            echo
+            echo '```json'
+            cat "$log"
+            echo '```'
+            echo
+            echo "## Note"
             echo
             echo '```markdown'
             cat "$note"
