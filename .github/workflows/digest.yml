@@ -1,0 +1,44 @@
+name: Digest harness
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stub-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch fixture feeds and render a note
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/fetch.py scripts/summarize.py scripts/write_note.py scripts/run_digest.py
+          out="${RUNNER_TEMP}/digests"
+          mkdir -p "$out"
+          python3 scripts/run_digest.py --stub --feeds fixtures/sample-feeds.txt --date 2026-01-15 --out-dir "$out"
+          note="$out/2026-01-15.md"
+          test -s "$note"
+          grep -q "Source:" "$note"
+          grep -q "My take:" "$note"
+          grep -q "https://example.com/ai-daily/agent-eval" "$note"
+          # The duplicate fixture item must appear once.
+          count=$(grep -c "^## Labs publish a shared eval for tool-using agents" "$note")
+          test "$count" -eq 1
+          {
+            echo "# Stub digest"
+            echo
+            echo "Fixture feeds were fetched, deduped, and rendered with the stub summarizer. No secrets were used."
+            echo
+            echo '```markdown'
+            cat "$note"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
