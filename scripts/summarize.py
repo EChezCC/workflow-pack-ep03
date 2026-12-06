@@ -46,15 +46,68 @@ def render_prompt(template: str, items: list[dict]) -> str:
     return template.replace("{{items}}", "\n\n".join(blocks))
 
 
+FAIL_QUOTE = "This quoted passage does not appear in the fetched source text."
+
+# One fixture item is given a failing quote on purpose so CI and tests exercise the drop path.
+FAIL_TITLE = "A survey of citation practices in generated briefs"
+
+STUB_ANALYSIS = {
+    "Open models get a smaller on-device runtime": (
+        "Workflow impact: laptop-CPU demos can try this compact runtime; "
+        "what breaks: the documented quality tradeoff may be too large for "
+        "accuracy-sensitive jobs; ignore if you already require a server-side host."
+    ),
+    "Labs publish a shared eval for tool-using agents": (
+        "Workflow impact: a frozen prompt pack can be pinned in CI so agent "
+        "evals stay comparable; what breaks: editing the pack makes scores "
+        "incomparable; ignore if your agents do not call tools."
+    ),
+    "Cloud providers drop a new context-caching option": (
+        "Workflow impact: a long system prompt can be cached across requests; "
+        "what breaks: the first write is billed higher than later reads; "
+        "ignore if each prompt is unique or already short."
+    ),
+    FAIL_TITLE: (
+        "Workflow impact: keep a source URL under each brief item so audits "
+        "can pass; what breaks: links folded into the prose are harder to check; "
+        "ignore if you are not publishing briefs."
+    ),
+}
+
+
+def first_sentence(text: str) -> str:
+    clipped = " ".join((text or "").split())
+    if not clipped:
+        return ""
+    for separator in (". ", "? ", "! "):
+        if separator in clipped:
+            return clipped.split(separator, 1)[0] + "."
+    return clipped
+
+
 def stub_summaries(items: list[dict]) -> dict:
     out = []
     for item in items:
         title = item.get("title") or "Untitled item"
         source = item.get("source") or "the source"
+        source_text = item.get("source_text") or " ".join(
+            part for part in (title, item.get("summary") or "") if part
+        )
+        if title == FAIL_TITLE:
+            quote = FAIL_QUOTE
+        else:
+            quote = first_sentence(item.get("summary") or source_text)
+        analysis = STUB_ANALYSIS.get(
+            title,
+            "Workflow impact: treat this as a fixture-only brief; what breaks: "
+            "it is not a live news item; ignore outside harness tests.",
+        )
         out.append(
             {
                 "id": item.get("id") or item.get("url") or title,
                 "summary": f"{title} — a brief from {source}. This is a stub sentence for harness tests, not a model summary.",
+                "analysis": analysis,
+                "quote": quote,
             }
         )
     return {"items": out}

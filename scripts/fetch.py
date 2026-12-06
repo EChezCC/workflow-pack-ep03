@@ -157,6 +157,7 @@ def parse_items(xml_text: str, source: str, feed_url: str) -> list[dict[str, str
 
 
 def make_item(source: str, feed_url: str, guid: str, title: str, url: str, summary: str, published: str) -> dict[str, str]:
+    source_text = " ".join(f"{title}\n{summary}".split())
     return {
         "id": guid or url or title,
         "title": title,
@@ -164,6 +165,7 @@ def make_item(source: str, feed_url: str, guid: str, title: str, url: str, summa
         "source": source,
         "feed_url": feed_url,
         "summary": " ".join(summary.split()),
+        "source_text": source_text,
         "published": published,
     }
 

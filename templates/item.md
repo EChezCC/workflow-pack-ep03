@@ -4,5 +4,6 @@
 
 Source: [{{source}}]({{url}})
 
-My take:
+Analysis: {{analysis}}
 
+> {{quote}}

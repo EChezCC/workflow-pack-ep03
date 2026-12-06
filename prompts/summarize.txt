@@ -1,15 +1,20 @@
-You are writing short, factual summaries for a daily AI news digest.
+You are writing short, factual summaries and sourced technical analysis for a daily AI news digest.
 
-For each item below, write 1-2 sentences that cover what happened and why it matters. Use only the title, source, and description provided. Do not invent facts, quotes, dates, or numbers that are not in the item.
+For each item below:
+- Write 1-2 summary sentences that cover what happened and why it matters. Use only the title, source, and description provided. Do not invent facts, quotes, dates, or numbers that are not in the item.
+- Write one analysis line that states a concrete workflow impact, what breaks, and when to ignore the item. Do not restate the summary.
+- Copy a short verbatim quote from the item's title or description that supports the analysis. The quote must appear in that fetched text. If you cannot find a supporting passage, omit the item.
 
-Keep the source credit. Do not write a "My take" line; that field is left blank for the reader.
+Keep the source credit. Do not write a "My take" line.
 
 Return JSON with this shape:
 {
   "items": [
     {
       "id": "<the item id>",
-      "summary": "<1-2 sentence summary>"
+      "summary": "<1-2 sentence summary>",
+      "analysis": "<workflow impact / what breaks / when to ignore>",
+      "quote": "<verbatim passage from the fetched title or description>"
     }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "date": "2026-01-15",
+  "recorded_at": "2026-12-06T23:19:25Z",
+  "lines_checked": 4,
+  "lines_flagged": 1,
+  "first_flagged_line": "https://example.com/research-digest/citation-survey: This quoted passage does not appear in the fetched source text.",
+  "flagged": [
+    {
+      "id": "https://example.com/research-digest/citation-survey",
+      "title": "A survey of citation practices in generated briefs",
+      "quote": "This quoted passage does not appear in the fetched source text.",
+      "reason": "quote not found in fetched source text"
+    }
+  ],
+  "kept_count": 3
+}

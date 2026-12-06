@@ -23,13 +23,14 @@ def run(cmd: list[str]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Fetch feeds, summarize, and write an Obsidian daily digest note.")
+    parser = argparse.ArgumentParser(description="Fetch feeds, summarize, source-check, and write a digest note.")
     parser.add_argument("--feeds", default="")
     parser.add_argument("--out-dir", default="")
     parser.add_argument("--date", default="", help="YYYY-MM-DD (default: today, local)")
     parser.add_argument("--stub", action="store_true", help="Use the stub summarizer (no GEMINI_CMD)")
     parser.add_argument("--max-per-feed", type=int, default=5)
     parser.add_argument("--max-total", type=int, default=20)
+    parser.add_argument("--log", default="", help="Source-check run-log JSON path")
     args = parser.parse_args()
 
     day = args.date or date.today().isoformat()
@@ -40,6 +41,11 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     items_path = work / "items.json"
     summaries_path = work / "summaries.json"
+    passed_items = work / "items-passed.json"
+    passed_summaries = work / "summaries-passed.json"
+    log_path = Path(args.log) if args.log else ROOT / "logs" / f"source-check-{day}.json"
+    if not log_path.is_absolute():
+        log_path = ROOT / log_path
     feeds = args.feeds or str(ROOT / "feeds.txt")
     out_dir = args.out_dir or os.environ.get("DIGESTS_DIR", "output/digests")
 
@@ -72,11 +78,29 @@ def main() -> int:
     run(
         [
             py,
-            str(ROOT / "scripts" / "write_note.py"),
+            str(ROOT / "scripts" / "source_check.py"),
             "--items",
             str(items_path),
             "--summaries",
             str(summaries_path),
+            "--log",
+            str(log_path),
+            "--passed-items",
+            str(passed_items),
+            "--passed-summaries",
+            str(passed_summaries),
+            "--date",
+            day,
+        ]
+    )
+    run(
+        [
+            py,
+            str(ROOT / "scripts" / "write_note.py"),
+            "--items",
+            str(passed_items),
+            "--summaries",
+            str(passed_summaries),
             "--date",
             day,
             "--out-dir",

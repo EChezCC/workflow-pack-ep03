@@ -11,4 +11,4 @@ tags:
 
 ---
 
-Sources are credited under each item. The "My take" lines are left blank for the reader.
+Sources are credited under each item. Analysis lines are kept only when their quoted passage appears in the fetched source text.

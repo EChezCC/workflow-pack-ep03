@@ -26,18 +26,19 @@ def items_from(path: Path) -> list[dict]:
     return list(data)
 
 
-def summaries_by_id(path: Path | None) -> dict[str, str]:
+def extras_by_id(path: Path | None) -> dict[str, dict]:
     if path is None or not path.is_file():
         return {}
     data = load_json(path)
-    items = data.get("items", data) if isinstance(data, dict) else data
-    found: dict[str, str] = {}
-    if isinstance(items, list):
-        for item in items:
-            if isinstance(item, dict) and item.get("summary"):
-                key = str(item.get("id") or item.get("url") or item.get("title") or "")
-                if key:
-                    found[key] = str(item["summary"])
+    rows = data.get("items", data) if isinstance(data, dict) else data
+    found: dict[str, dict] = {}
+    if isinstance(rows, list):
+        for item in rows:
+            if not isinstance(item, dict):
+                continue
+            key = str(item.get("id") or item.get("url") or item.get("title") or "")
+            if key:
+                found[key] = item
     return found
 
 
@@ -49,7 +50,9 @@ def fill(template: str, values: dict[str, str]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Write an Obsidian digest note with source links and empty My take lines.")
+    parser = argparse.ArgumentParser(
+        description="Write an Obsidian digest note with source links, analysis, and quotes."
+    )
     parser.add_argument("--items", required=True)
     parser.add_argument("--summaries", default="")
     parser.add_argument("--date", required=True, help="Note date, YYYY-MM-DD")
@@ -68,7 +71,7 @@ def main() -> int:
     summaries_path = Path(args.summaries) if args.summaries else None
     if summaries_path is not None and not summaries_path.is_absolute():
         summaries_path = ROOT / summaries_path
-    summaries = summaries_by_id(summaries_path)
+    extras = extras_by_id(summaries_path)
 
     note_template = Path(args.note_template)
     item_template = Path(args.item_template)
@@ -87,13 +90,18 @@ def main() -> int:
     blocks = []
     for item in items:
         item_id = str(item.get("id") or item.get("url") or item.get("title") or "")
-        summary = summaries.get(item_id) or item.get("summary") or ""
+        extra = extras.get(item_id) or {}
+        summary = str(extra.get("summary") or item.get("summary") or "")
+        analysis = str(extra.get("analysis") or "")
+        quote = str(extra.get("quote") or "")
         blocks.append(
             fill(
                 item_tmpl,
                 {
                     "title": item.get("title") or "Untitled",
                     "summary": summary,
+                    "analysis": analysis,
+                    "quote": quote,
                     "source": item.get("source") or "Source",
                     "url": item.get("url") or "",
                     "date": args.date,
