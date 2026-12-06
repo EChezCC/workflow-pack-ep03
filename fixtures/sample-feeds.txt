@@ -1,0 +1,3 @@
+# Local fixture feeds for tests and CI (no network required).
+Example AI Daily | fixtures/sample-feed.xml
+Example Research Digest | fixtures/sample-feed-dup.xml

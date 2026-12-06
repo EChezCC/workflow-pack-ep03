@@ -1,0 +1,10 @@
+# Public RSS feeds of reputable AI news sources.
+# Format: Name | URL
+
+TechCrunch AI | https://techcrunch.com/category/artificial-intelligence/feed/
+The Verge AI | https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+MIT Technology Review AI | https://www.technologyreview.com/topic/artificial-intelligence/feed/
+Google AI Blog | https://blog.google/technology/ai/rss/
+OpenAI News | https://openai.com/news/rss.xml
+Hugging Face Blog | https://huggingface.co/blog/feed.xml
+arXiv cs.AI | https://rss.arxiv.org/rss/cs.AI

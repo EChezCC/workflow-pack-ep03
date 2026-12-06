@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Research Digest</title>
+  <link href="https://example.com/research-digest"/>
+  <updated>2026-01-15T12:00:00Z</updated>
+  <entry>
+    <title>Labs publish a shared eval for tool-using agents</title>
+    <link href="https://example.com/ai-daily/agent-eval"/>
+    <id>https://example.com/ai-daily/agent-eval</id>
+    <updated>2026-01-15T11:30:00Z</updated>
+    <summary>Duplicate of the Example AI Daily item, used to test dedupe by link.</summary>
+  </entry>
+  <entry>
+    <title>A survey of citation practices in generated briefs</title>
+    <link href="https://example.com/research-digest/citation-survey"/>
+    <id>https://example.com/research-digest/citation-survey</id>
+    <updated>2026-01-15T10:15:00Z</updated>
+    <summary>The survey finds that briefs which keep the source URL under every item are easier to audit than briefs that fold links into the prose.</summary>
+  </entry>
+</feed>

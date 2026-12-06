@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example AI Daily</title>
+    <link>https://example.com/ai-daily</link>
+    <description>Fixture feed for the digest harness.</description>
+    <item>
+      <title>Open models get a smaller on-device runtime</title>
+      <link>https://example.com/ai-daily/on-device-runtime</link>
+      <guid>https://example.com/ai-daily/on-device-runtime</guid>
+      <pubDate>Thu, 15 Jan 2026 09:00:00 GMT</pubDate>
+      <description>A research group released a compact runtime that runs a 3B open model on a laptop CPU with a documented quality tradeoff.</description>
+    </item>
+    <item>
+      <title>Labs publish a shared eval for tool-using agents</title>
+      <link>https://example.com/ai-daily/agent-eval</link>
+      <guid>https://example.com/ai-daily/agent-eval</guid>
+      <pubDate>Thu, 15 Jan 2026 11:30:00 GMT</pubDate>
+      <description>Three labs released a public evaluation suite for agents that call tools, with a leaderboard and a frozen prompt pack.</description>
+    </item>
+    <item>
+      <title>Cloud providers drop a new context-caching option</title>
+      <link>https://example.com/ai-daily/context-cache</link>
+      <guid>https://example.com/ai-daily/context-cache</guid>
+      <pubDate>Wed, 14 Jan 2026 16:00:00 GMT</pubDate>
+      <description>Two cloud APIs now let callers cache a long system prompt across requests, billed at a lower rate after the first write.</description>
+    </item>
+  </channel>
+</rss>
