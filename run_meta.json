@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-09",
+  "timestampUtc": "2026-12-09T13:46:06Z",
+  "baseCommitSha": "3448ba6559e3bba386210ebcef464ab44a90557b",
+  "wallClockSec": 41.337,
+  "agyDurationSec": 37.069,
+  "agyVersion": "1.5.27",
+  "pythonVersion": "3.11.18",
+  "billingPath": "Google AI Ultra plan-included (agy -p), $0 extra API cost",
+  "feedsUsed": [
+    "TechCrunch AI",
+    "The Verge AI",
+    "arXiv cs.AI"
+  ],
+  "maxPerFeed": 2,
+  "maxTotal": 6,
+  "linesChecked": 6,
+  "linesFlagged": 0,
+  "keptCount": 6,
+  "totalTokens": 22226,
+  "inputTokens": 16761,
+  "outputTokens": 5465,
+  "thinkingTokens": 4165
+}

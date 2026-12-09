@@ -27,6 +27,25 @@ python3 scripts/run_digest.py --out-dir "$DIGESTS_DIR"
 
 Do not put API keys in the repo, in a note, or on the command line if you can avoid it. `DIGESTS_DIR` can also be passed as `--out-dir`.
 
+### Google AI Ultra plan path: official `agy -p` ($0 extra API cost)
+
+If you have a Google AI Ultra plan, you can use the official, unmodified Antigravity CLI (`agy`) in headless print mode instead of a billed Gemini API key. `scripts/agy_summarizer.py` is a thin bridge: it reads the prompt on stdin, runs `agy --output-format json --disable-slash-commands -p=...` with the plan-included login, checks that the response is a JSON object with an `items` array, and writes that JSON to stdout. It needs no API key.
+
+```bash
+export DIGESTS_DIR="/path/to/your-vault/digests"
+export GEMINI_CMD='python3.11 scripts/agy_summarizer.py'
+python3.11 scripts/run_digest.py --out-dir "$DIGESTS_DIR"
+```
+
+- **Python 3.11+** is required for this path.
+- Point `AGY_BIN` at the `agy` binary if it is not on `PATH`.
+- Set `AGY_USAGE_LOG=/path/to/usage.jsonl` to append one usage record per call (status, duration, token counts).
+- `launchd/com.example.ai-digest.plist` is a macOS launchd template that runs the digest daily at 07:00 with this path. Replace the `/path/to/...` placeholders before loading it.
+
+The 2026-12-09 run used this path on the official `agy` CLI (version 1.5.27, Python 3.11.18): 41.3 s wall clock, 6 lines checked, 0 flagged, 6 kept, 22,226 tokens, **$0 extra API cost**. Its outputs are in `logs/2026-12-09-agy-digest.md`, `logs/2026-12-09-agy-source-check.json`, `logs/2026-12-09-agy-usage.jsonl`, and `run_meta.json`.
+
+`GEMINI_CMD` stays a pluggable hook: any command that reads the prompt on stdin and writes a JSON object with an `items` array to stdout can be used, including your own Gemini API wrapper.
+
 ## Folder layout
 
 ```
@@ -41,6 +60,9 @@ Do not put API keys in the repo, in a note, or on the command line if you can av
 ├── scripts/source_check.py
 ├── scripts/write_note.py
 ├── scripts/run_digest.py
+├── scripts/agy_summarizer.py # Optional bridge to the official agy -p CLI (Ultra plan)
+├── launchd/                  # macOS launchd template for a daily run
+├── run_meta.json             # Metadata for the 2026-12-09 agy run
 ├── tests/
 └── .github/workflows/digest.yml
 ```
@@ -52,6 +74,7 @@ Do not put API keys in the repo, in a note, or on the command line if you can av
 - `scripts/source_check.py` — keeps an item only when its quoted passage appears in the fetched source text. Writes a dated run-log JSON with `lines_checked`, `lines_flagged`, and `first_flagged_line` (or an explicit zero-flag statement).
 - `scripts/write_note.py` — fills the templates and writes `<out-dir>/YYYY-MM-DD.md` from items that passed the source check.
 - `scripts/run_digest.py` — runs fetch, summarize, source-check, and write in order.
+- `scripts/agy_summarizer.py` — optional `GEMINI_CMD` bridge to the official unmodified `agy -p` CLI, covered by the Google AI Ultra plan at $0 extra API cost.
 
 Useful flags: `--feeds`, `--date`, `--out-dir`, `--max-per-feed`, `--max-total`, `--stub`.
 
